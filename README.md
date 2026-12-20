@@ -1,6 +1,6 @@
 # Teste técnico HMZ: front-end e back-end
 
-Painel em que o administrador faz login e gerencia usuários.
+Painel em que o administrador faz login e gerencia usuários: lista, edita, exclui e, como extra, cria.
 
 - API: ASP.NET Core (.NET 10), Entity Framework Core e PostgreSQL
 - Front: Blazor WebAssembly com MudBlazor
@@ -55,11 +55,11 @@ Na primeira execução a API cadastra o administrador e 12 usuários de exemplo.
 
 As rotas de usuários exigem o header `Authorization: Bearer <token>`.
 
-## Decisões
+## Decisões que tomei
 
-- O front consome a API deste repositório, que segue o formato da reqres.in.
+- Fiz o front consumir a API deste repositório, que segue o formato da reqres.in.
 - Só administradores fazem login.
-- Senhas são gravadas com hash.
+- As senhas são gravadas com hash.
 - O administrador não consegue excluir a própria conta.
-- "Esqueci minha senha" e "Cadastre-se" aparecem como no protótipo, mas ficaram fora do escopo.
-- A chave JWT e a senha do banco no repositório servem apenas para rodar localmente.
+- Mantive "Esqueci minha senha" e "Cadastre-se" como no protótipo, mas sem funcionalidade, porque estão fora do escopo do teste.
+- A chave JWT e a senha do banco estão no repositório só para rodar localmente. Em produção elas ficariam em variáveis de ambiente.
