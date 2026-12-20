@@ -1,0 +1,63 @@
+@inject ApiClient Api
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <EditForm EditContext="editContext">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12" sm="6"><MudTextField @bind-Value="User.FirstName" For="() => User.FirstName" Label="Nome" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" sm="6"><MudTextField @bind-Value="User.LastName" For="() => User.LastName" Label="Sobrenome" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" sm="6"><MudTextField @bind-Value="User.Email" For="() => User.Email" Label="E-mail" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" sm="6"><MudTextField @bind-Value="User.Job" Label="Cargo" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" sm="6"><MudTextField @bind-Value="User.Avatar" Label="Avatar (URL)" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="User.Password" InputType="InputType.Password" Variant="Variant.Outlined"
+                                  Label="@(User.Id == 0 ? "Senha" : "Nova senha (opcional)")" />
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </DialogContent>
+        <DialogActions>
+            @if (User.Id != 0)
+            {
+                <MudButton Color="Color.Error" OnClick="DeleteAsync">Excluir</MudButton>
+            }
+            <MudSpacer />
+            <MudButton OnClick="() => Dialog.Cancel()">Cancelar</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">Salvar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter] public UserModel User { get; set; } = new();
+
+    private EditContext editContext = default!;
+
+    protected override void OnInitialized() => editContext = new EditContext(User);
+
+    private async Task SaveAsync()
+    {
+        if (editContext.Validate()) Finish(await Api.SaveUserAsync(User), "Usuário salvo.");
+    }
+
+    private async Task DeleteAsync()
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync("Excluir usuário",
+            $"Deseja excluir {User.FirstName} {User.LastName}?", yesText: "Excluir", cancelText: "Cancelar");
+        if (confirmed == true) Finish(await Api.DeleteUserAsync(User.Id), "Usuário excluído.");
+    }
+
+    private void Finish(string? error, string success)
+    {
+        if (error is not null)
+        {
+            Snackbar.Add(error, Severity.Error);
+            return;
+        }
+        Snackbar.Add(success, Severity.Success);
+        Dialog.Close(DialogResult.Ok(true));
+    }
+}

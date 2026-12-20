@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Hmz.Api/Hmz.Api.csproj" />
+    <Project Path="src/Hmz.Web/Hmz.Web.csproj" />
+  </Folder>
+</Solution>

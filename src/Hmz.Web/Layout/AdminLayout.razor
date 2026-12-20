@@ -1,0 +1,26 @@
+@inherits LayoutComponentBase
+@inject ApiClient Api
+
+<MudLayout>
+    <MudAppBar Elevation="1" Color="Color.Surface">
+        <MudText Typo="Typo.button" Class="mr-6">Supply Chain</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" aria-label="Menu" OnClick="() => open = !open" />
+        <MudSpacer />
+        <MudIconButton Icon="@Icons.Material.Outlined.Notifications" aria-label="Notificações" />
+        <MudMenu Icon="@Icons.Material.Filled.AccountCircle" AriaLabel="Conta">
+            <MudMenuItem OnClick="Api.LogoutAsync">Sair</MudMenuItem>
+        </MudMenu>
+    </MudAppBar>
+    <MudDrawer @bind-Open="open" Elevation="1" ClipMode="DrawerClipMode.Always">
+        <MudNavMenu>
+            <MudNavLink Href="usuarios" Icon="@Icons.Material.Filled.People">Usuários</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pt-4">@Body</MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool open = true;
+}

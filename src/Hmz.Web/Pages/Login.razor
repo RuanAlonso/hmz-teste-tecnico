@@ -1,0 +1,54 @@
+@page "/"
+@inject ApiClient Api
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<MudGrid Spacing="0" Style="min-height:100vh">
+    <MudItem xs="12" md="6" Class="d-flex flex-column align-center justify-center pa-8">
+        <MudText Typo="Typo.h2">Simplificamos<br />juntos</MudText>
+        <MudText Class="mt-16">Supply Chain | Industrial | Systems</MudText>
+    </MudItem>
+    <MudItem xs="12" md="6" Class="d-flex align-center justify-center pa-8 mud-background-gray">
+        <MudPaper Class="pa-8" Width="100%" MaxWidth="480px">
+            <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-8">LOGO</MudText>
+            <EditForm Model="model" OnValidSubmit="SubmitAsync">
+                <DataAnnotationsValidator />
+                <MudTextField @bind-Value="model.Email" For="() => model.Email" Label="Usuário (e-mail)" Variant="Variant.Outlined" Class="mb-4" />
+                <MudTextField @bind-Value="model.Password" For="() => model.Password" Label="Senha" InputType="InputType.Password" Variant="Variant.Outlined" Class="mb-6" />
+                <div class="d-flex justify-center">
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="busy">Logar</MudButton>
+                </div>
+            </EditForm>
+            <div class="d-flex justify-space-between mt-8">
+                <MudButton OnClick="OutOfScope">Esqueci minha senha</MudButton>
+                <MudButton OnClick="OutOfScope">Cadastre-se</MudButton>
+            </div>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private readonly LoginModel model = new();
+    private bool busy;
+
+    private async Task SubmitAsync()
+    {
+        busy = true;
+        try
+        {
+            var error = await Api.LoginAsync(model);
+            if (error is null) Nav.NavigateTo("usuarios");
+            else Snackbar.Add(error, Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add("Não foi possível conectar à API.", Severity.Error);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void OutOfScope() => Snackbar.Add("Funcionalidade fora do escopo do teste.", Severity.Info);
+}
